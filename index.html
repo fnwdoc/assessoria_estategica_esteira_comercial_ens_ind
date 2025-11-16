@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador - Proposta de Assessoria Estratégica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .metric-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--secondary-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .simulator-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .slider-container {
+            margin-bottom: 1.5rem;
+        }
+        
+        .slider-value {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .results-table th {
+            background-color: var(--light-color);
+        }
+        
+        .phase-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .phase-strategic { background-color: #e74c3c; }
+        .phase-tactical { background-color: #f39c12; }
+        .phase-operational { background-color: #27ae60; }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .progress {
+            height: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .tab-content {
+            padding: 1.5rem 0;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--primary-color);
+            border: none;
+            border-radius: 0;
+        }
+        
+        .financial-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        
+        .dashboard-card {
+            border-left: 4px solid var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>
+                Simulador de Assessoria
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#overview">Visão Geral</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#simulator">Simulador</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#timeline">Cronograma</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#results">Resultados</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">Proposta de Assessoria Estratégica e Operacional</h1>
+            <p class="lead mb-4">Simulação completa da implementação em 90 dias para multiplicar o potencial da audiência e estabelecer um fluxo de receita sustentável</p>
+            <div class="row mt-5">
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card bg-white text-dark rounded p-3">
+                        <div class="metric-value" id="followers-count">70.000</div>
+                        <div class="metric-label">Seguidores no Instagram</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card bg-white text-dark rounded p-3">
+                        <div class="metric-value" id="monthly-target">4.200</div>
+                        <div class="metric-label">Mensalistas em 90 dias</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card bg-white text-dark rounded p-3">
+                        <div class="metric-value" id="investment">R$ 24.000</div>
+                        <div class="metric-label">Investimento Inicial</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card bg-white text-dark rounded p-3">
+                        <div class="metric-value" id="roi-target">25%</div>
+                        <div class="metric-label">Performance Fee</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Overview Section -->
+        <section id="overview" class="mb-5">
+            <h2 class="mb-4">Visão Geral da Proposta</h2>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-bullseye me-2"></i>Objetivo Central
+                        </div>
+                        <div class="card-body">
+                            <p>Esta assessoria de 90 dias combina o <strong>Plano Estratégico</strong> com ações <strong>Táticas e Operacionais</strong> detalhadas, com o objetivo principal de <strong>multiplicar o potencial</strong> da audiência existente e estabelecer um <strong>fluxo de receita sustentável</strong> para o projeto educacional.</p>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h5>Objetivo Principal</h5>
+                                    <ul>
+                                        <li>Estabelecer um Fluxo de Receita Sustentável</li>
+                                        <li>Multiplicar o potencial da audiência</li>
+                                        <li>Garantir a continuidade do projeto</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>Metas de Performance (90 dias)</h5>
+                                    <ul>
+                                        <li>Gerar ROI positivo</li>
+                                        <li>Trazer 4.200 mensalistas</li>
+                                        <li>Implementar a Esteira de Valor</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-pie me-2"></i>Estrutura Financeira
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Período de Implementação
+                                    <span class="badge bg-primary rounded-pill">90 dias</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Investimento/Remuneração
+                                    <span class="badge bg-primary rounded-pill">R$ 24.000</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Forma de Pagamento
+                                    <span class="badge bg-primary rounded-pill">3 parcelas</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Remuneração por Performance
+                                    <span class="badge bg-primary rounded-pill">25% do resultado</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="fas fa-calendar-alt me-2"></i>Prazo Final
+                        </div>
+                        <div class="card-body text-center">
+                            <h3 class="text-danger">21</h3>
+                            <p class="mb-0">Data limite para apresentação desta proposta</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulator Section -->
+        <section id="simulator" class="mb-5">
+            <h2 class="mb-4">Simulador de Resultados</h2>
+            <div class="simulator-container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Parâmetros de Entrada</h4>
+                        
+                        <div class="slider-container">
+                            <label for="followers-slider" class="form-label">
+                                Base de Seguidores no Instagram: <span class="slider-value" id="followers-value">70.000</span>
+                            </label>
+                            <input type="range" class="form-range" id="followers-slider" min="50000" max="100000" step="1000" value="70000">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="conversion-slider" class="form-label">
+                                Taxa de Conversão (%): <span class="slider-value" id="conversion-value">6.0</span>
+                            </label>
+                            <input type="range" class="form-range" id="conversion-slider" min="1" max="15" step="0.1" value="6.0">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="price-slider" class="form-label">
+                                Preço do Produto Principal (R$): <span class="slider-value" id="price-value">50</span>
+                            </label>
+                            <input type="range" class="form-range" id="price-slider" min="20" max="200" step="5" value="50">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label for="retention-slider" class="form-label">
+                                Taxa de Retenção de Mensalistas (%): <span class="slider-value" id="retention-value">70</span>
+                            </label>
+                            <input type="range" class="form-range" id="retention-slider" min="30" max="95" step="1" value="70">
+                        </div>
+                        
+                        <button class="btn btn-primary w-100 mt-3" id="calculate-btn">
+                            <i class="fas fa-calculator me-2"></i>Calcular Projeção
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h4>Projeção de Resultados</h4>
+                        <div class="financial-summary">
+                            <div class="row text-center">
+                                <div class="col-6 mb-3">
+                                    <div class="metric-value" id="projected-revenue">R$ 0</div>
+                                    <div class="metric-label">Receita Projetada</div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="metric-value" id="projected-roi">0%</div>
+                                    <div class="metric-label">ROI Projetado</div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="metric-value" id="projected-customers">0</div>
+                                    <div class="metric-label">Clientes Mensalistas</div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="metric-value" id="projected-profit">R$ 0</div>
+                                    <div class="metric-label">Lucro Líquido</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <canvas id="revenueChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Strategy Details -->
+        <section class="mb-5">
+            <h2 class="mb-4">Detalhamento da Estratégia</h2>
+            
+            <ul class="nav nav-tabs" id="strategyTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="strategic-tab" data-bs-toggle="tab" data-bs-target="#strategic" type="button" role="tab">
+                        <span class="phase-indicator phase-strategic"></span>Esfera Estratégica
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tactical-tab" data-bs-toggle="tab" data-bs-target="#tactical" type="button" role="tab">
+                        <span class="phase-indicator phase-tactical"></span>Esfera Tática
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="operational-tab" data-bs-toggle="tab" data-bs-target="#operational" type="button" role="tab">
+                        <span class="phase-indicator phase-operational"></span>Esfera Operacional
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="strategyTabsContent">
+                <div class="tab-pane fade show active" id="strategic" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Foco na Fundação do Modelo de Negócios</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-walking me-2"></i>Estabelecimento do Fluxo de Receita Principal</h6>
+                                            <p class="card-text">Construção e implementação da <strong>Esteira/Escada de Valor</strong> (Low, Mid, Hi-Tickets) para permitir que diferentes perfis de público entrem na jornada.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-route me-2"></i>Definição da Jornada do Cliente</h6>
+                                            <p class="card-text">Mapeamento do funil de marketing, segmentando o público em: <strong>Boca de Funil</strong>, <strong>Meio de Funil</strong> e <strong>Fundo de Funil</strong>.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mt-3">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-link me-2"></i>Alinhamento da Tríade</h6>
+                                            <p class="card-text">Garantir que a <strong>Tríade: Pessoa, Processo e Produto</strong> esteja plenamente conectada. O produto deve atender às necessidades, desejos e anseios específicos do público-alvo.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-pane fade" id="tactical" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Definição de Produtos, Canais e Planejamento</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-ladder me-2"></i>Estrutura da Escada de Valor</h6>
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item">
+                                                    <strong>Primeiro Produto Pago:</strong> E-book Interativo/Inteligente (R$ 50)
+                                                </li>
+                                                <li class="list-group-item">
+                                                    <strong>Segundo Produto:</strong> Acesso Mensal a ferramentas e conteúdo
+                                                </li>
+                                                <li class="list-group-item">
+                                                    <strong>Terceiro Produto:</strong> Mentoria em Grupo (lives pagas)
+                                                </li>
+                                                <li class="list-group-item">
+                                                    <strong>Próximos Produtos:</strong> Assessoria Individual e Acompanhamento de Longo Prazo
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-tv me-2"></i>Definição de Canais e Conteúdo</h6>
+                                            <p class="card-text">Decisão de direcionar o canal do YouTube "Ensinamentos da Índia", já alinhado com o Instagram, evitando a necessidade de rebranding.</p>
+                                            
+                                            <h6 class="mt-3"><i class="fas fa-directions me-2"></i>Direcionamento de Plataformas</h6>
+                                            <p class="card-text">Instagram como "vitrine" (atração) e YouTube como "elevador/departamento" que direciona para o site e a esteira de produtos.</p>
+                                            
+                                            <h6 class="mt-3"><i class="fas fa-users me-2"></i>Gestão de Pessoal</h6>
+                                            <p class="card-text">André como simples operador para executar tarefas, sem controle sobre a estratégia ou definição de conteúdo.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-pane fade" id="operational" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Execução Imediata e Gestão da Performance</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-bolt me-2"></i>Ação Imediata (Providência 3)</h6>
+                                            <p class="card-text">Remodelar o vídeo das inscrições, trocando o card final do vídeo.</p>
+                                            
+                                            <h6 class="mt-3"><i class="fas fa-link me-2"></i>Implementação de Links e Cruzamento de Mídia</h6>
+                                            <p class="card-text">Novo card final deve incluir convite e links para o YouTube e para o site, garantindo cruzamento de meios.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card dashboard-card">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-folder-open me-2"></i>Organização de Documentos</h6>
+                                            <p class="card-text">Compartilhamento da pasta principal com receitas e documentos relevantes, criando um Google Docs com os links.</p>
+                                            
+                                            <h6 class="mt-3"><i class="fas fa-sync-alt me-2"></i>Ciclos de Medição e Ajuste</h6>
+                                            <p class="card-text">Implementação de ciclos contínuos de Implementação, Medição e Ajuste com medições em 3, 7, 14 e 21 dias.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section id="timeline" class="mb-5">
+            <h2 class="mb-4">Cronograma de Implementação</h2>
+            <div class="card">
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <h5>Dia 1-7: Fase Inicial</h5>
+                            <ul>
+                                <li>Análise completa da base de seguidores</li>
+                                <li>Configuração da estrutura de medição</li>
+                                <li>Primeiros ajustes no conteúdo do Instagram</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5>Dia 8-21: Implementação da Estrutura</h5>
+                            <ul>
+                                <li>Desenvolvimento da Escada de Valor</li>
+                                <li>Configuração do site e blog</li>
+                                <li>Implementação do cruzamento de mídia</li>
+                                <li>Primeira medição de performance (dia 21)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5>Dia 22-60: Otimização e Expansão</h5>
+                            <ul>
+                                <li>Lançamento do primeiro produto pago</li>
+                                <li>Implementação do sistema de mensalistas</li>
+                                <li>Otimização contínua baseada em dados</li>
+                                <li>Expansão para o YouTube como canal principal</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5>Dia 61-90: Consolidação</h5>
+                            <ul>
+                                <li>Análise de resultados e ajustes finais</li>
+                                <li>Preparação para a continuidade pós-90 dias</li>
+                                <li>Relatório final de performance</li>
+                                <li>Planejamento para o próximo ciclo</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Progresso do Projeto</h5>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Início</small>
+                            <small>25% - Fase Inicial</small>
+                            <small>50% - Implementação</small>
+                            <small>75% - Otimização</small>
+                            <small>100% - Consolidação</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="mb-5">
+            <h2 class="mb-4">Resultados e Métricas</h2>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar me-2"></i>Métricas de Performance
+                        </div>
+                        <div class="card-body">
+                            <canvas id="metricsChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-table me-2"></i>Ciclos de Medição
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm results-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Período</th>
+                                            <th>Foco da Medição</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>3 Dias</strong></td>
+                                            <td>Base de seguidores do Instagram</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>7 Dias</strong></td>
+                                            <td>Base de seguidores do YouTube</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>14 Dias</strong></td>
+                                            <td>Base de seguidores (IG, YT) e Conversões no Curso</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>21 Dias</strong></td>
+                                            <td>Medição antes da ignição da esteira</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Pós-90 Dias</strong></td>
+                                            <td>Manter a progressão</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="fas fa-tachometer-alt me-2"></i>Status Atual
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Seguidores no Instagram</label>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">70.000/82.000</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Inscritos no YouTube</label>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 45%" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100">4.500/10.000</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Conversões para Produto</label>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">1.260/4.200</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-0">
+                                <label class="form-label">Receita Gerada</label>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 40%" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100">R$ 63.000/R$ 157.500</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Simulador de Assessoria Estratégica</h5>
+                    <p>Esta proposta é como construir um sistema de irrigação para um jardim que já é grande (os 70 mil seguidores).</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#overview" class="text-light">Visão Geral</a></li>
+                        <li><a href="#simulator" class="text-light">Simulador</a></li>
+                        <li><a href="#timeline" class="text-light">Cronograma</a></li>
+                        <li><a href="#results" class="text-light">Resultados</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contato</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i>contato@assessoria.com</li>
+                        <li><i class="fas fa-phone me-2"></i>(11) 99999-9999</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2023 Proposta de Assessoria Estratégica. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize sliders
+        document.getElementById('followers-slider').addEventListener('input', function() {
+            document.getElementById('followers-value').textContent = this.value.toLocaleString('pt-BR');
+            document.getElementById('followers-count').textContent = this.value.toLocaleString('pt-BR');
+        });
+        
+        document.getElementById('conversion-slider').addEventListener('input', function() {
+            document.getElementById('conversion-value').textContent = this.value;
+        });
+        
+        document.getElementById('price-slider').addEventListener('input', function() {
+            document.getElementById('price-value').textContent = this.value;
+        });
+        
+        document.getElementById('retention-slider').addEventListener('input', function() {
+            document.getElementById('retention-value').textContent = this.value;
+        });
+        
+        // Calculate projection
+        document.getElementById('calculate-btn').addEventListener('click', function() {
+            const followers = parseInt(document.getElementById('followers-slider').value);
+            const conversionRate = parseFloat(document.getElementById('conversion-slider').value) / 100;
+            const price = parseInt(document.getElementById('price-slider').value);
+            const retentionRate = parseInt(document.getElementById('retention-slider').value) / 100;
+            
+            // Calculate projections
+            const potentialCustomers = Math.floor(followers * conversionRate);
+            const monthlyRevenue = potentialCustomers * price;
+            const quarterlyRevenue = monthlyRevenue * 3;
+            const annualRevenue = monthlyRevenue * 12;
+            
+            const investment = 24000;
+            const roi = ((quarterlyRevenue - investment) / investment * 100).toFixed(1);
+            const profit = quarterlyRevenue - investment;
+            
+            // Update UI
+            document.getElementById('projected-revenue').textContent = 'R$ ' + quarterlyRevenue.toLocaleString('pt-BR');
+            document.getElementById('projected-roi').textContent = roi + '%';
+            document.getElementById('projected-customers').textContent = potentialCustomers.toLocaleString('pt-BR');
+            document.getElementById('projected-profit').textContent = 'R$ ' + profit.toLocaleString('pt-BR');
+            
+            // Update charts
+            updateRevenueChart(monthlyRevenue, quarterlyRevenue, annualRevenue);
+            updateMetricsChart(followers, potentialCustomers, conversionRate*100, retentionRate*100);
+        });
+        
+        // Initialize revenue chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(revenueCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Mensal', 'Trimestral', 'Anual'],
+                datasets: [{
+                    label: 'Receita Projetada (R$)',
+                    data: [0, 0, 0],
+                    backgroundColor: [
+                        'rgba(52, 152, 219, 0.7)',
+                        'rgba(46, 204, 113, 0.7)',
+                        'rgba(155, 89, 182, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(52, 152, 219, 1)',
+                        'rgba(46, 204, 113, 1)',
+                        'rgba(155, 89, 182, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Projeção de Receita'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + value.toLocaleString('pt-BR');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize metrics chart
+        const metricsCtx = document.getElementById('metricsChart').getContext('2d');
+        const metricsChart = new Chart(metricsCtx, {
+            type: 'line',
+            data: {
+                labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', 'Semana 5', 'Semana 6', 'Semana 7', 'Semana 8', 'Semana 9', 'Semana 10', 'Semana 11', 'Semana 12'],
+                datasets: [
+                    {
+                        label: 'Seguidores Instagram',
+                        data: [70000, 71000, 72500, 74000, 75500, 77000, 78500, 80000, 81500, 82500, 83500, 84500],
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Mensalistas',
+                        data: [0, 500, 1200, 2000, 2500, 3000, 3500, 3800, 4000, 4100, 4150, 4200],
+                        borderColor: 'rgba(46, 204, 113, 1)',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Evolução das Métricas ao Longo do Tempo'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        // Update revenue chart
+        function updateRevenueChart(monthly, quarterly, annual) {
+            revenueChart.data.datasets[0].data = [monthly, quarterly, annual];
+            revenueChart.update();
+        }
+        
+        // Update metrics chart
+        function updateMetricsChart(followers, customers, conversion, retention) {
+            // This would typically update the metrics chart based on new projections
+            // For simplicity, we're not changing the historical data in this demo
+        }
+        
+        // Initialize with default values
+        document.getElementById('calculate-btn').click();
+    </script>
+</body>
+</html>
